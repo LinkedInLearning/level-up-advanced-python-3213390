@@ -13,7 +13,12 @@ def get_data():
 def get_rhines_times():
     """Return a list of Jennifer Rhines' race times"""
     races = get_data()
-    pass
+    races_raw = races.splitlines()
+    rhines_times = []
+    for l in races_raw:
+        if ('Jennifer Rhines' in l):
+            rhines_times.append(re.findall("\\d{2}:\\S+", l)[0])
+    return rhines_times
 
 def get_average():
     """Return Jennifer Rhines' average race time in the format:
@@ -22,4 +27,14 @@ def get_average():
        s corresponds to a seconds digit
        M corresponds to a milliseconds digit (no rounding, just the single digit)"""
     racetimes = get_rhines_times()
-    pass
+    total_time = datetime.timedelta(0)
+    for t in racetimes:
+        mins, secs = t.split(':')        
+        time = datetime.timedelta(minutes=int(mins), seconds=float(secs))
+        total_time += time
+    avg_time = (total_time / len(racetimes)).total_seconds()
+    avg_mins = int(avg_time / 60)
+    avg_secs = avg_time % 60   
+
+    return f'{avg_mins}:{avg_secs:.1f}'
+    
